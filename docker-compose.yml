@@ -1,0 +1,31 @@
+# One command to run everything:  docker compose up --build
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      MONGO_URI: mongodb://mongo:27017/timetable
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-before-real-use}
+      COORDINATOR_EMAIL: ${COORDINATOR_EMAIL:-coordinator@bahria.edu.pk}
+      COORDINATOR_PASSWORD: ${COORDINATOR_PASSWORD:-ChangeMe123!}
+    ports:
+      - "5000:5000"
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:
